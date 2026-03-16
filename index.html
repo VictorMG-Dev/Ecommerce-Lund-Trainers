@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lund Trainers | Treine com Inteligência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-orange: #FF5C00;
+      --color-orange-dark: #CC4A00;
+      --color-black: #0A0A0A;
+      --color-surface: #141414;
+      --color-surface-2: #1F1F1F;
+      --color-white: #FFFFFF;
+      --color-gray: #A0A0A0;
+      --color-border: #2A2A2A;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background-color: var(--color-black);
+      color: var(--color-white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); letter-spacing: 1px; text-transform: uppercase; }
+    a { text-decoration: none; color: inherit; cursor: pointer; }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
+    input, select { font-family: inherit; }
+
+    /* LAYOUT & UTILS */
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    .hidden { display: none !important; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem 1.5rem; font-weight: 700; border-radius: 4px; transition: all 0.3s; text-transform: uppercase; }
+    .btn-orange { background: var(--color-orange); color: var(--color-white); }
+    .btn-orange:hover { background: var(--color-orange-dark); }
+    .btn-outline { border: 1px solid var(--color-white); color: var(--color-white); }
+    .btn-outline:hover { background: var(--color-orange); border-color: var(--color-orange); }
+    .btn-block { width: 100%; }
+
+    /* NAVBAR */
+    header { background: rgba(10, 10, 10, 0.95); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--color-border); backdrop-filter: blur(10px); }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+    .logo { font-family: var(--font-heading); font-size: 2rem; color: var(--color-white); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-link { font-weight: 500; font-size: 0.9rem; text-transform: uppercase; transition: color 0.2s; position: relative; }
+    .nav-link.active::after { content: ''; position: absolute; bottom: -25px; left: 0; width: 100%; height: 2px; background: var(--color-orange); }
+    .nav-actions { display: flex; align-items: center; gap: 1rem; }
+    .cart-toggle { position: relative; font-size: 1.5rem; }
+    .cart-badge { position: absolute; top: -5px; right: -10px; background: var(--color-orange); color: #fff; font-size: 0.7rem; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    /* VIEWS */
+    .view-fade { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HERO */
+    .hero { background: linear-gradient(rgba(10,10,10,0.7), rgba(10,10,10,0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23141414" width="100" height="100"/><circle cx="50" cy="50" r="1" fill="%232a2a2a"/></svg>'); padding: 6rem 0; text-align: center; border-bottom: 1px solid var(--color-border); }
+    .hero h1 { font-size: 4.5rem; margin-bottom: 1rem; color: var(--color-orange); }
+    .hero p { font-size: 1.2rem; color: var(--color-gray); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; }
+
+    /* FILTERS */
+    .filters { padding: 2rem 0; display: flex; gap: 0.8rem; overflow-x: auto; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-pill { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-white); padding: 0.6rem 1.2rem; border-radius: 30px; font-size: 0.9rem; white-space: nowrap; transition: 0.2s; }
+    .filter-pill.active, .filter-pill:hover { background: var(--color-orange); border-color: var(--color-orange); }
+
+    /* PRODUCT GRID */
+    .products { padding-bottom: 4rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; position: relative; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    .card-img { height: 250px; background: var(--color-surface-2); display: flex; align-items: center; justify-content: center; position: relative; }
+    .card-img::after { content: 'LT'; font-family: var(--font-heading); font-size: 4rem; color: var(--color-border); }
+    .badge-cat, .badge-tag { position: absolute; top: 1rem; padding: 0.3rem 0.6rem; font-size: 0.7rem; font-weight: 700; border-radius: 4px; text-transform: uppercase; }
+    .badge-cat { left: 1rem; background: var(--color-orange); color: #fff; }
+    .badge-tag { right: 1rem; background: var(--color-white); color: var(--color-black); }
+    .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+    .card-title { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .card-desc { color: var(--color-gray); font-size: 0.9rem; margin-bottom: 1rem; flex: 1; }
+    .card-price { font-size: 1.5rem; font-family: var(--font-heading); color: var(--color-orange); margin-bottom: 1.5rem; }
+
+    /* STRIP */
+    .strip { background: var(--color-orange); padding: 1.5rem 0; overflow: hidden; }
+    .strip-inner { display: flex; justify-content: space-around; font-weight: 700; color: #fff; text-transform: uppercase; font-size: 0.9rem; }
+    @media (max-width: 768px) { .strip-inner { flex-wrap: wrap; gap: 1rem; text-align: center; justify-content: center; } .strip-inner span { width: 45%; } }
+
+    /* ONP SECTION */
+    .onp { padding: 5rem 0; border-bottom: 1px solid var(--color-border); }
+    .onp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    @media (max-width: 768px) { .onp-grid { grid-template-columns: 1fr; gap: 2rem; } }
+    .onp h2 { font-size: 3.5rem; line-height: 1; margin-bottom: 1rem; }
+    .onp h2 span { color: var(--color-orange); }
+    .feat-row { display: flex; padding: 1rem 0; border-bottom: 1px solid var(--color-border); gap: 1rem; }
+    .feat-row h4 { color: var(--color-orange); min-width: 120px; font-size: 1.2rem; }
+    .feat-row p { color: var(--color-gray); font-size: 0.95rem; }
+
+    /* TESTIMONIALS */
+    .testimonials { padding: 5rem 0; }
+    .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; }
+    @media (max-width: 768px) { .test-grid { grid-template-columns: 1fr; } }
+    .test-card { background: var(--color-surface); padding: 2rem; border-radius: 8px; border: 1px solid var(--color-border); }
+    .test-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .avatar { width: 50px; height: 50px; background: var(--color-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 1.2rem; }
+    .stars { color: var(--color-orange); margin-bottom: 1rem; }
+    .test-card p { color: var(--color-gray); font-style: italic; }
+
+    /* NEWSLETTER */
+    .newsletter { background: var(--color-orange); padding: 4rem 0; text-align: center; }
+    .newsletter h2 { font-size: 3rem; margin-bottom: 0.5rem; }
+    .newsletter p { margin-bottom: 2rem; font-weight: 500; }
+    .news-form { display: flex; max-width: 500px; margin: 0 auto; gap: 0.5rem; }
+    .news-form input { flex: 1; padding: 1rem; border: none; border-radius: 4px; outline: none; }
+    .news-form button { background: var(--color-black); color: #fff; border-radius: 4px; font-weight: bold; }
+
+    /* FOOTER */
+    footer { border-top: 3px solid var(--color-orange); padding: 3rem 0; background: var(--color-surface-2); text-align: center; color: var(--color-gray); }
+    .footer-logo { font-family: var(--font-heading); font-size: 2rem; color: #fff; margin-bottom: 1rem; }
+    .footer-links { margin-bottom: 2rem; display: flex; justify-content: center; gap: 1.5rem; }
+
+    /* CART DRAWER */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .drawer-overlay.active { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; top: 0; right: 0; width: 400px; max-width: 100%; height: 100vh; background: var(--color-surface); z-index: 1000; transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; border-left: 1px solid var(--color-border); }
+    .drawer.active { transform: translateX(0); }
+    .drawer-head { padding: 1.5rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-close { font-size: 1.5rem; color: var(--color-gray); }
+    .drawer-close:hover { color: var(--color-white); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 1.5rem; }
+    .cart-item { display: flex; gap: 1rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+    .cart-item-img { width: 60px; height: 60px; background: var(--color-surface-2); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); color: var(--color-border); }
+    .cart-item-info { flex: 1; }
+    .cart-item-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .cart-item-price { color: var(--color-orange); font-family: var(--font-heading); font-size: 1.2rem; }
+    .qty-ctrl { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.5rem; }
+    .qty-btn { background: var(--color-surface-2); color: #fff; width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+    .qty-btn:hover { background: var(--color-orange); }
+    .cart-item-remove { color: var(--color-gray); font-size: 0.8rem; text-decoration: underline; margin-top: 0.5rem; display: inline-block; }
+    .drawer-foot { padding: 1.5rem; border-top: 1px solid var(--color-border); background: var(--color-surface-2); }
+    .cart-total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem; }
+    .empty-cart { text-align: center; padding: 3rem 0; color: var(--color-gray); }
+    .empty-cart-icon { font-size: 4rem; color: var(--color-orange); margin-bottom: 1rem; }
+
+    /* CHECKOUT VIEW */
+    .checkout-wrap { padding: 3rem 0; }
+    .progress-bar { display: flex; justify-content: space-between; position: relative; margin-bottom: 3rem; }
+    .progress-bar::before { content: ''; position: absolute; top: 15px; left: 0; width: 100%; height: 2px; background: var(--color-border); z-index: 1; }
+    .progress-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--color-gray); font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+    .step-dot { width: 32px; height: 32px; background: var(--color-surface); border: 2px solid var(--color-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 1.2rem; color: var(--color-white); }
+    .progress-step.active { color: var(--color-orange); }
+    .progress-step.active .step-dot { border-color: var(--color-orange); background: var(--color-surface-2); color: var(--color-orange); }
+    .progress-step.done .step-dot { border-color: var(--color-orange); background: var(--color-orange); color: var(--color-white); }
+    
+    .checkout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
+    @media (max-width: 900px) { .checkout-grid { grid-template-columns: 1fr; } }
+    .form-section { background: var(--color-surface); padding: 2rem; border-radius: 8px; border: 1px solid var(--color-border); }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-label { display: block; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--color-gray); }
+    .form-control { width: 100%; background: var(--color-surface-2); border: 1px solid var(--color-border); color: var(--color-white); padding: 0.8rem; border-radius: 4px; outline: none; }
+    .form-control:focus { border-color: var(--color-orange); }
+    .form-error { color: var(--color-orange); font-size: 0.8rem; margin-top: 0.3rem; display: none; }
+    .form-control:invalid.touched + .form-error { display: block; }
+    .form-control:invalid.touched { border-color: var(--color-orange); }
+
+    .summary-box { background: var(--color-surface-2); padding: 1.5rem; border-radius: 8px; position: sticky; top: 90px; }
+    .summary-title { font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; }
+    .summary-item { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-size: 0.9rem; }
+    .summary-total { border-top: 1px solid var(--color-border); margin-top: 1rem; padding-top: 1rem; display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; color: var(--color-orange); font-family: var(--font-heading); }
+
+    /* PAYMENT TABS */
+    .pay-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .pay-tab { flex: 1; padding: 0.8rem; text-align: center; background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .pay-tab.active { background: var(--color-orange); border-color: var(--color-orange); color: #fff; }
+    .pay-content { display: none; }
+    .pay-content.active { display: block; }
+
+    .fake-pix { text-align: center; padding: 2rem; background: var(--color-surface-2); border-radius: 8px; }
+    .qr-placeholder { width: 200px; height: 200px; background: repeating-linear-gradient(45deg, var(--color-black), var(--color-black) 10px, var(--color-border) 10px, var(--color-border) 20px); margin: 0 auto 1.5rem auto; border: 4px solid #fff; }
+    .pix-code { background: var(--color-black); padding: 1rem; border-radius: 4px; font-family: monospace; color: var(--color-orange); margin-bottom: 1rem; word-break: break-all; }
+
+    /* CARD PREVIEW */
+    .credit-card-preview { width: 100%; max-width: 350px; height: 200px; perspective: 1000px; margin: 0 auto 2rem auto; }
+    .card-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; }
+    .credit-card-preview.flipped .card-inner { transform: rotateY(180deg); }
+    .card-front, .card-back { width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 12px; background: linear-gradient(135deg, var(--color-surface-2), var(--color-black)); border: 1px solid var(--color-border); padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-back { transform: rotateY(180deg); padding: 0; }
+    .card-chip { width: 40px; height: 30px; background: #C0C0C0; border-radius: 4px; }
+    .card-num-disp { font-family: monospace; font-size: 1.4rem; letter-spacing: 2px; text-align: center; }
+    .card-info-disp { display: flex; justify-content: space-between; font-size: 0.8rem; text-transform: uppercase; color: var(--color-gray); }
+    .card-back-strip { background: #000; height: 40px; margin-top: 2rem; width: 100%; }
+    .card-cvv-disp { background: #fff; color: #000; text-align: right; padding: 0.3rem 0.5rem; font-family: monospace; font-weight: bold; margin: 1rem 1.5rem; }
+
+    /* CONFIRMATION */
+    .confirm-view { text-align: center; padding: 5rem 0; }
+    .confirm-icon { font-size: 5rem; color: var(--color-orange); margin-bottom: 1rem; }
+    .order-number { font-size: 1.5rem; font-family: var(--font-heading); background: var(--color-surface); padding: 0.5rem 1rem; display: inline-block; border-radius: 4px; margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- NAVBAR -->
+    <header>
+      <div class="container nav-inner">
+        <a href="#" class="logo" onclick="app.goHome()">LUND TRAINERS</a>
+        <nav class="nav-links hidden-mobile">
+          <a href="#" class="nav-link active" onclick="app.goHome()">Produtos</a>
+          <a href="#programas" class="nav-link" onclick="app.goHome()">Programas</a>
+          <a href="#sobre" class="nav-link" onclick="app.goHome()">Sobre</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="cart-toggle" onclick="app.toggleCart()">
+            🛒 <span class="cart-badge" id="nav-cart-badge">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW: STORE -->
+    <main id="view-store" class="view view-fade">
+      
+      <!-- HERO -->
+      <section class="hero">
+        <div class="container">
+          <h1>TREINE COM INTELIGÊNCIA.</h1>
+          <p>Produtos e programas criados por quem entende de treino de verdade. Evolua seu corpo com a metodologia e equipamentos ONP.</p>
+          <div class="hero-btns">
+            <a href="#produtos" class="btn btn-orange">Ver Produtos</a>
+            <a href="#programas" class="btn btn-outline">Conhecer Programas</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- BRAND STRIP -->
+      <div class="strip">
+        <div class="container strip-inner">
+          <span>🏋️ Treinos Personalizados</span>
+          <span>📦 Entrega Rápida</span>
+          <span>🔁 Acompanhamento Real</span>
+          <span>⭐ Método ONP</span>
+        </div>
+      </div>
+
+      <!-- STORE AREA -->
+      <section id="produtos" class="container products">
+        <div class="filters" id="category-filters">
+          <!-- Rendered via JS -->
+        </div>
+        <div class="grid" id="product-grid">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- ONP PROGRAM -->
+      <section id="programas" class="onp">
+        <div class="container onp-grid">
+          <div>
+            <h2>PROGRAMA <span>ONP</span><br>PERSONALIZADO</h2>
+            <p style="color:var(--color-gray); margin-bottom: 2rem;">Muito mais que uma ficha. Um acompanhamento sob medida focado em Objetivo, Necessidades e Preferências.</p>
+            <button class="btn btn-orange" onclick="app.addToCart(1)">Quero meu programa</button>
+          </div>
+          <div>
+            <div class="feat-row">
+              <h4>Objetivo</h4>
+              <p>Foco total na sua meta: hipertrofia, emagrecimento, performance ou reabilitação.</p>
+            </div>
+            <div class="feat-row">
+              <h4>Necessidades</h4>
+              <p>Análise de mobilidade, limitações articulares e histórico de lesões.</p>
+            </div>
+            <div class="feat-row">
+              <h4>Preferências</h4>
+              <p>Exercícios que você gosta e estrutura ajustada à sua rotina real.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      <section id="sobre" class="testimonials container">
+        <h2 style="font-size: 2.5rem; text-align: center;">RESULTADOS REAIS</h2>
+        <div class="test-grid">
+          <div class="test-card">
+            <div class="test-head">
+              <div class="avatar">JC</div>
+              <div>
+                <h4 style="color:#fff;">João Carlos</h4>
+                <div class="stars">★★★★★</div>
+              </div>
+            </div>
+            <p>"O programa ONP mudou minha forma de treinar. O kit de resistência tem uma qualidade absurda, levo para todas as viagens."</p>
+          </div>
+          <div class="test-card">
+            <div class="test-head">
+              <div class="avatar">MR</div>
+              <div>
+                <h4 style="color:#fff;">Mariana Rios</h4>
+                <div class="stars">★★★★★</div>
+              </div>
+            </div>
+            <p>"Roupas vestem super bem e o suporte do programa online é excepcional. Me sinto cuidada de verdade."</p>
+          </div>
+          <div class="test-card">
+            <div class="test-head">
+              <div class="avatar">AF</div>
+              <div>
+                <h4 style="color:#fff;">André Ferraz</h4>
+                <div class="stars">★★★★★</div>
+              </div>
+            </div>
+            <p>"Whey de sabor incrível. Acompanhamento não é genérico como nessas consultorias por aí, vale cada centavo."</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEWSLETTER -->
+      <section class="newsletter">
+        <div class="container">
+          <h2>FAÇA PARTE DO TIME</h2>
+          <p>Receba dicas de treino, convites para desafios e ofertas exclusivas.</p>
+          <form class="news-form" onsubmit="event.preventDefault(); alert('Inscrito com sucesso!');">
+            <input type="email" placeholder="Seu melhor e-mail" required>
+            <button type="submit" class="btn">Inscrever-se</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW: CHECKOUT -->
+    <main id="view-checkout" class="view hidden container view-fade checkout-wrap">
+      
+      <div class="progress-bar">
+        <div class="progress-step done"><div class="step-dot">✓</div><span>Carrinho</span></div>
+        <div class="progress-step active" id="step-nav-1"><div class="step-dot">1</div><span>Entrega</span></div>
+        <div class="progress-step" id="step-nav-2"><div class="step-dot">2</div><span>Pagamento</span></div>
+        <div class="progress-step" id="step-nav-3"><div class="step-dot">3</div><span>Confirmação</span></div>
+      </div>
+
+      <!-- CHECKOUT STEP 1: ENTREGA -->
+      <form id="form-delivery" class="checkout-grid view-fade" onsubmit="app.processDelivery(event)">
+        <div class="form-section">
+          <h2 style="margin-bottom: 2rem;">Dados e Entrega</h2>
+          
+          <h4 style="margin-bottom: 1rem; color: var(--color-orange);">Contato</h4>
+          <div class="form-group">
+            <label class="form-label">Nome Completo</label>
+            <input type="text" class="form-control" required>
+            <span class="form-error">Nome é obrigatório</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">E-mail</label>
+              <input type="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telefone (WhatsApp)</label>
+              <input type="text" class="form-control" required placeholder="(11) 90000-0000">
+            </div>
+          </div>
+
+          <h4 style="margin: 2rem 0 1rem 0; color: var(--color-orange);">Endereço</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">CEP</label>
+              <input type="text" id="cep-input" class="form-control" required placeholder="00000-000" maxlength="9" oninput="app.maskCEP(event)">
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn btn-outline" style="height: 42px; width:100%;">Buscar CEP</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Endereço</label>
+            <input type="text" class="form-control" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Número</label>
+              <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Complemento</label>
+              <input type="text" class="form-control">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Bairro</label>
+              <input type="text" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cidade</label>
+              <input type="text" class="form-control" required>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-orange btn-block" style="margin-top: 1rem;">Ir para Pagamento</button>
+        </div>
+        
+        <div class="summary-box">
+          <h3 class="summary-title">Resumo do Pedido</h3>
+          <div id="checkout-summary-items"></div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="checkout-summary-total">--</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- CHECKOUT STEP 2: PAGAMENTO -->
+      <form id="form-payment" class="checkout-grid view-fade hidden" onsubmit="app.processPayment(event)">
+        <div class="form-section">
+          <h2 style="margin-bottom: 2rem;">Pagamento</h2>
+          
+          <div class="pay-tabs">
+            <div class="pay-tab active" onclick="app.setPayTab('cc')">Cartão de Crédito</div>
+            <div class="pay-tab" onclick="app.setPayTab('pix')">PIX</div>
+            <div class="pay-tab" onclick="app.setPayTab('boleto')">Boleto</div>
+          </div>
+
+          <!-- CARTÃO -->
+          <div id="tab-cc" class="pay-content active">
+            <div class="credit-card-preview" id="cc-preview">
+              <div class="card-inner">
+                <div class="card-front">
+                  <div class="card-chip"></div>
+                  <div class="card-num-disp" id="disp-num">0000 0000 0000 0000</div>
+                  <div class="card-info-disp">
+                    <span id="disp-name">NOME NO CARTÃO</span>
+                    <span id="disp-val">MM/AA</span>
+                  </div>
+                </div>
+                <div class="card-back">
+                  <div class="card-back-strip"></div>
+                  <div class="card-cvv-disp" id="disp-cvv">000</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Número do Cartão</label>
+              <input type="text" class="form-control" id="cc-num" required maxlength="19" oninput="app.maskCC(event)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nome Impresso</label>
+              <input type="text" class="form-control" id="cc-name" required oninput="app.updateCard(event, 'name')">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Validade</label>
+                <input type="text" class="form-control" id="cc-val" required placeholder="MM/AA" maxlength="5" oninput="app.maskVal(event)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">CVV</label>
+                <input type="text" class="form-control" id="cc-cvv" required maxlength="4" oninput="app.updateCard(event, 'cvv')" onfocus="app.flipCard(true)" onblur="app.flipCard(false)">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parcelamento</label>
+              <select class="form-control">
+                <option>1x sem juros</option>
+                <option>2x sem juros</option>
+                <option>3x sem juros</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- PIX -->
+          <div id="tab-pix" class="pay-content">
+            <div class="fake-pix">
+              <h4>Escaneie para pagar</h4>
+              <p style="color:var(--color-gray); margin-bottom: 1.5rem;">O código expira em <strong style="color:var(--color-orange)">15:00</strong></p>
+              <div class="qr-placeholder"></div>
+              <div class="pix-code">00020126580014br.gov.bcb.pix0136lund-trainers-fake-key520400005303986540510.005802BR5915LUND TRAINERS...</div>
+              <button type="button" class="btn btn-outline" onclick="alert('Código PIX copiado!')">Copiar Código PIX</button>
+            </div>
+          </div>
+
+          <!-- BOLETO -->
+          <div id="tab-boleto" class="pay-content">
+            <div class="fake-pix">
+              <h4>Boleto Bancário</h4>
+              <p style="color:var(--color-gray); margin-bottom: 1.5rem;">O pagamento pode levar até 3 dias úteis para compensar.</p>
+              <div style="height: 80px; background: repeating-linear-gradient(90deg, #fff, #fff 2px, #000 2px, #000 6px, #fff 6px, #fff 10px, #000 10px, #000 12px); margin-bottom: 1.5rem;"></div>
+              <div class="pix-code">34191.09008 10799.489181 11333.330005 3 95340000000000</div>
+              <button type="button" class="btn btn-outline" onclick="alert('Código do Boleto copiado!')">Copiar Código de Barras</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap: 1rem; margin-top: 2rem;">
+            <button type="button" class="btn btn-outline btn-block" onclick="app.setCheckoutStep(1)">Voltar</button>
+            <button type="submit" class="btn btn-orange btn-block">Confirmar Pedido</button>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <h3 class="summary-title">Resumo do Pedido</h3>
+          <div id="checkout-summary-items-2"></div>
+          <div class="summary-item" style="color: var(--color-orange);"><span>Frete</span><span>Grátis</span></div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="checkout-summary-total-2">--</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- CHECKOUT STEP 3: CONFIRMAÇÃO -->
+      <div id="step-confirm" class="confirm-view view-fade hidden form-section container" style="max-width: 600px; margin: 0 auto;">
+        <div class="confirm-icon">✓</div>
+        <h2>Pedido realizado com sucesso!</h2>
+        <p style="color: var(--color-gray); margin-top: 1rem;">Obrigado por escolher a Lund Trainers. Enviaremos os detalhes do seu pedido para o seu e-mail.</p>
+        <div class="order-number">#LT-78923</div>
+        <div style="background: var(--color-surface-2); padding: 1.5rem; border-radius: 4px; text-align: left; margin: 1rem 0;">
+          <h4 style="margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem;">Resumo:</h4>
+          <div id="confirm-items"></div>
+        </div>
+        <button class="btn btn-orange btn-block" onclick="app.resetStore()">Voltar para a loja</button>
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="container">
+        <div class="footer-logo">LUND TRAINERS</div>
+        <div class="footer-links">
+          <a href="#">Instagram</a>
+          <a href="#">YouTube</a>
+          <a href="#">WhatsApp</a>
+        </div>
+        <p>© 2026 Lund Trainers. Todos os direitos reservados.</p>
+      </div>
+    </footer>
+
+    <!-- CART DRAWER -->
+    <div class="drawer-overlay" id="drawer-overlay" onclick="app.toggleCart()"></div>
+    <div class="drawer" id="cart-drawer">
+      <div class="drawer-head">
+        <h3 style="font-size: 1.5rem;">Seu Carrinho</h3>
+        <button class="drawer-close" onclick="app.toggleCart()">×</button>
+      </div>
+      <div class="drawer-body" id="cart-items">
+        <!-- Rendered via JS -->
+      </div>
+      <div class="drawer-foot">
+        <div class="cart-total-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">R$ 0,00</span>
+        </div>
+        <button class="btn btn-orange btn-block" onclick="app.startCheckout()" style="margin-bottom: 1rem; font-size: 1.1rem;">Finalizar Pedido</button>
+        <button class="btn btn-block" onclick="app.toggleCart()" style="color: var(--color-gray); text-decoration: underline;">Continuar comprando</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const productsData = [
+      { id: 1, name: "Programa ONP Personalizado", category: "Programas Digitais", price: 297.00, tag: "MAIS VENDIDO", desc: "Treino 100% montado para você" },
+      { id: 2, name: "Kit Iniciante Lund", category: "Kits", price: 189.90, tag: "NOVO", desc: "Tudo que você precisa para começar" },
+      { id: 3, name: "Camiseta Lund Trainers", category: "Roupas", price: 89.90, tag: "", desc: "Conforto e identidade dentro e fora da academia" },
+      { id: 4, name: "Whey Protein Lund", category: "Suplementos", price: 179.00, tag: "MAIS VENDIDO", desc: "Proteína de qualidade para sua recuperação" },
+      { id: 5, name: "Faixa de Resistência Pro", category: "Acessórios", price: 59.90, tag: "", desc: "Versatilidade para treinar em qualquer lugar" },
+      { id: 6, name: "Plano Acompanhamento Mensal", category: "Programas Digitais", price: 499.00, tag: "NOVO", desc: "Acompanhamento real, sessão após sessão" },
+      { id: 7, name: "Shorts de Treino Lund", category: "Roupas", price: 119.90, tag: "", desc: "Performance e estilo para qualquer treino" },
+      { id: 8, name: "Kit Avançado ONP", category: "Kits", price: 349.00, tag: "MAIS VENDIDO", desc: "Para quem já treina e quer evoluir de verdade" }
+    ];
+
+    const app = {
+      cart: [],
+      activeCategory: 'Todos',
+      categories: ['Todos', 'Suplementos', 'Roupas', 'Acessórios', 'Programas Digitais', 'Kits'],
+
+      init() {
+        this.renderFilters();
+        this.renderProducts();
+        this.loadCart();
+        
+        // Touch validation styles
+        document.querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('blur', () => el.classList.add('touched'));
+        });
+      },
+
+      formatCurrency(val) {
+        return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      },
+
+      // --- STORE RENDER ---
+      renderFilters() {
+        const container = document.getElementById('category-filters');
+        container.innerHTML = this.categories.map(cat => 
+          `<button class="filter-pill ${this.activeCategory === cat ? 'active' : ''}" onclick="app.setCategory('${cat}')">${cat}</button>`
+        ).join('');
+      },
+
+      setCategory(cat) {
+        this.activeCategory = cat;
+        this.renderFilters();
+        this.renderProducts();
+      },
+
+      renderProducts() {
+        const container = document.getElementById('product-grid');
+        const filtered = this.activeCategory === 'Todos' 
+          ? productsData 
+          : productsData.filter(p => p.category === this.activeCategory);
+
+        // Simple smooth re-render
+        container.style.opacity = 0;
+        setTimeout(() => {
+          container.innerHTML = filtered.map(p => `
+            <div class="card">
+              <div class="card-img">
+                <div class="badge-cat">${p.category}</div>
+                ${p.tag ? `<div class="badge-tag">${p.tag}</div>` : ''}
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">${p.name}</h3>
+                <p class="card-desc">${p.desc}</p>
+                <div class="card-price">${this.formatCurrency(p.price)}</div>
+                <button class="btn btn-outline btn-block" onclick="app.addToCart(${p.id})">Adicionar ao Carrinho</button>
+              </div>
+            </div>
+          `).join('');
+          container.style.opacity = 1;
+        }, 150);
+      },
+
+      // --- CART LOGIC ---
+      loadCart() {
+        this.renderCart();
+      },
+
+      addToCart(id) {
+        const item = productsData.find(p => p.id === id);
+        if(!item) return;
+        const existing = this.cart.find(c => c.id === id);
+        if(existing) existing.qty++;
+        else this.cart.push({ ...item, qty: 1 });
+        
+        this.renderCart();
+        this.toggleCart(true); // Open drawer
+      },
+
+      updateQty(id, delta) {
+        const item = this.cart.find(c => c.id === id);
+        if(!item) return;
+        item.qty += delta;
+        if(item.qty <= 0) this.cart = this.cart.filter(c => c.id !== id);
+        this.renderCart();
+      },
+
+      removeCartItem(id) {
+        this.cart = this.cart.filter(c => c.id !== id);
+        this.renderCart();
+      },
+
+      getCartTotal() {
+        return this.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      },
+
+      renderCart() {
+        // Badge
+        const totalItems = this.cart.reduce((sum, i) => sum + i.qty, 0);
+        document.getElementById('nav-cart-badge').innerText = totalItems;
+
+        // Drawer
+        const container = document.getElementById('cart-items');
+        if(this.cart.length === 0) {
+          container.innerHTML = `
+            <div class="empty-cart">
+              <div class="empty-cart-icon">🛒</div>
+              <h3>Seu carrinho está vazio</h3>
+              <p>Volte à loja para adicionar produtos.</p>
+            </div>
+          `;
+          document.getElementById('cart-subtotal').innerText = 'R$ 0,00';
+          return;
+        }
+
+        container.innerHTML = this.cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-img">LT</div>
+            <div class="cart-item-info">
+              <div class="cart-item-title">${item.name}</div>
+              <div class="cart-item-price">${this.formatCurrency(item.price)}</div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="app.updateQty(${item.id}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button class="qty-btn" onclick="app.updateQty(${item.id}, 1)">+</button>
+              </div>
+              <button class="cart-item-remove" onclick="app.removeCartItem(${item.id})">Remover</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('cart-subtotal').innerText = this.formatCurrency(this.getCartTotal());
+      },
+
+      toggleCart(forceOpen = null) {
+        const drawer = document.getElementById('cart-drawer');
+        const overlay = document.getElementById('drawer-overlay');
+        const isActive = forceOpen !== null ? forceOpen : !drawer.classList.contains('active');
+        
+        if(isActive) {
+          drawer.classList.add('active');
+          overlay.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        } else {
+          drawer.classList.remove('active');
+          overlay.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      },
+
+      // --- NAVIGATION / CHECKOUT ---
+      goHome() {
+        document.getElementById('view-store').classList.remove('hidden');
+        document.getElementById('view-checkout').classList.add('hidden');
+        window.scrollTo(0,0);
+      },
+
+      startCheckout() {
+        if(this.cart.length === 0) return alert('Seu carrinho está vazio!');
+        this.toggleCart(false);
+        document.getElementById('view-store').classList.add('hidden');
+        document.getElementById('view-checkout').classList.remove('hidden');
+        this.setCheckoutStep(1);
+        this.renderCheckoutSummaries();
+        window.scrollTo(0,0);
+      },
+
+      setCheckoutStep(step) {
+        // Hide all forms
+        document.getElementById('form-delivery').classList.add('hidden');
+        document.getElementById('form-payment').classList.add('hidden');
+        document.getElementById('step-confirm').classList.add('hidden');
+
+        // Progress update
+        [1,2,3].forEach(i => {
+           let nav = document.getElementById(`step-nav-${i}`);
+           nav.classList.remove('active', 'done');
+           if(i < step) nav.classList.add('done');
+           if(i === step) nav.classList.add('active');
+        });
+
+        if(step === 1) document.getElementById('form-delivery').classList.remove('hidden');
+        if(step === 2) document.getElementById('form-payment').classList.remove('hidden');
+        if(step === 3) {
+          document.getElementById('step-confirm').classList.remove('hidden');
+          this.renderFinalConfirm();
+        }
+        window.scrollTo(0,0);
+      },
+
+      renderCheckoutSummaries() {
+        const totalStr = this.formatCurrency(this.getCartTotal());
+        const innerHTML = this.cart.map(c => `
+          <div class="summary-item">
+            <span>${c.qty}x ${c.name}</span>
+            <span>${this.formatCurrency(c.price * c.qty)}</span>
+          </div>
+        `).join('');
+
+        ['checkout-summary-items', 'checkout-summary-items-2'].forEach(id => {
+          document.getElementById(id).innerHTML = innerHTML;
+        });
+        document.getElementById('checkout-summary-total').innerText = totalStr;
+        document.getElementById('checkout-summary-total-2').innerText = totalStr;
+      },
+
+      renderFinalConfirm() {
+        const c = document.getElementById('confirm-items');
+        c.innerHTML = this.cart.map(item => `
+          <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; color: var(--color-gray);">
+            <span>${item.qty}x ${item.name}</span>
+            <span style="color:var(--color-white)">${this.formatCurrency(item.price * item.qty)}</span>
+          </div>
+        `).join('') + `<div style="border-top:1px solid var(--color-border); margin-top:1rem; padding-top:1rem; display:flex; justify-content:space-between; font-weight:bold; color:var(--color-orange)"><span>TOTAL PAGO</span><span>${this.formatCurrency(this.getCartTotal())}</span></div>`;
+      },
+
+      processDelivery(e) {
+        e.preventDefault();
+        // Native forms API validating inputs automatically.
+        this.setCheckoutStep(2);
+      },
+
+      processPayment(e) {
+        e.preventDefault();
+        // Fake processing
+        const btn = e.submitter;
+        const originalText = btn.innerText;
+        btn.innerText = 'Processando...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+          btn.innerText = originalText;
+          btn.disabled = false;
+          this.setCheckoutStep(3);
+          this.cart = []; // clear cart
+          this.renderCart(); 
+        }, 1500);
+      },
+
+      resetStore() {
+        this.goHome();
+        this.setCheckoutStep(1); // clear state
+      },
+
+      // --- MASKS & INTERACTIONS ---
+      maskCEP(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+        e.target.value = v.substring(0, 9);
+      },
+
+      setPayTab(tab) {
+        document.querySelectorAll('.pay-tab').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.pay-content').forEach(el => el.classList.remove('active'));
+        
+        event.target.classList.add('active');
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        
+        // Remove required from CC if not CC tab
+        const reqs = ['cc-num', 'cc-name', 'cc-val', 'cc-cvv'].map(id => document.getElementById(id));
+        reqs.forEach(r => r.required = (tab === 'cc'));
+      },
+
+      maskCC(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        let formatted = v.match(/.{1,4}/g)?.join(' ') || '';
+        e.target.value = formatted.substring(0, 19);
+        document.getElementById('disp-num').innerText = formatted || '0000 0000 0000 0000';
+      },
+      
+      updateCard(e, type) {
+        if(type === 'name') document.getElementById('disp-name').innerText = e.target.value || 'NOME NO CARTÃO';
+        if(type === 'cvv') document.getElementById('disp-cvv').innerText = e.target.value || '000';
+      },
+
+      maskVal(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        if(v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2,4);
+        e.target.value = v;
+        document.getElementById('disp-val').innerText = v || 'MM/AA';
+      },
+
+      flipCard(flip) {
+        const preview = document.getElementById('cc-preview');
+        if(flip) preview.classList.add('flipped');
+        else preview.classList.remove('flipped');
+      }
+    };
+
+    // INIT
+    app.init();
+  </script>
+</body>
+</html>
